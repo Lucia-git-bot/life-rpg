@@ -1,0 +1,231 @@
+{
+  "version": 2,
+  "rev": 3,
+  "start": "2026-12-02",
+  "rules": {
+    "level": 100,
+    "attribute": 100,
+    "failure": 50,
+    "cap": 1,
+    "targets": [
+      10,
+      30,
+      80
+    ],
+    "standardMax": 50
+  },
+  "notes": "",
+  "activeChapter": "c1",
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "重建现金流与职业选择权",
+      "desc": "找到一份方向匹配、收入可接受，能继续积累能力的工作。",
+      "goals": [
+        {
+          "id": "g1",
+          "text": "确认岗位方向与可接受的收入条件"
+        },
+        {
+          "id": "g2",
+          "text": "获得符合职业发展方向、收入合理的工作"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "建立经济安全垫",
+      "desc": "让基本开支和可持续收入都看得见，为重要选择留出余地。",
+      "goals": [
+        {
+          "id": "g3",
+          "text": "记录基本生活开支和现金流"
+        },
+        {
+          "id": "g4",
+          "text": "达到自己设定的安全垫目标"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "title": "扩展人生选择",
+      "desc": "让可迁移能力、创造项目和日常体验持续增加生活的可能性。",
+      "goals": [
+        {
+          "id": "g5",
+          "text": "完成一个可展示、可复用的项目"
+        },
+        {
+          "id": "g6",
+          "text": "验证一个新的职业、国际化或创作机会"
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "id": "194bcdd1-472e-4fac-b6cb-1303b0350648",
+      "taskId": "s4",
+      "name": "完成一次面试",
+      "type": "main",
+      "attr": 1,
+      "xp": 50,
+      "day": "2026-12-02",
+      "time": 1796180400319,
+      "outcome": "done",
+      "note": "",
+      "next": ""
+    }
+  ],
+  "results": [
+    {
+      "id": "b732dab1-3c05-4792-88e2-f99f42675088",
+      "day": "2026-12-02",
+      "text": "验收样例：已确认目标岗位和可接受的收入区间。",
+      "chapterId": "c1",
+      "goalId": "g1"
+    }
+  ],
+  "modes": {
+    "2026-12-02": "轻量"
+  },
+  "reviews": {},
+  "tasks": [
+    {
+      "id": "s0",
+      "name": "定向投递一个高匹配岗位",
+      "type": "main",
+      "attr": 1,
+      "xp": 10,
+      "desc": "确认岗位与方向匹配，针对 JD 调整开场或简历，再发出。",
+      "archived": false
+    },
+    {
+      "id": "s1",
+      "name": "主动联系一位有价值的招聘方",
+      "type": "main",
+      "attr": 1,
+      "xp": 10,
+      "desc": "向匹配的招聘方说明你的交付背景与相关案例。",
+      "archived": false
+    },
+    {
+      "id": "s2",
+      "name": "根据 JD 完成一项面试准备",
+      "type": "main",
+      "attr": 1,
+      "xp": 20,
+      "desc": "选一个岗位，把一段可验证的项目经历练到能自然复述。",
+      "archived": false
+    },
+    {
+      "id": "s3",
+      "name": "获得有信息价值的招聘反馈",
+      "type": "main",
+      "attr": 1,
+      "xp": 15,
+      "desc": "整理对方明确给出的岗位、薪酬或匹配反馈。",
+      "archived": false
+    },
+    {
+      "id": "s4",
+      "name": "完成一次面试",
+      "type": "main",
+      "attr": 1,
+      "xp": 50,
+      "desc": "参加一轮实际面试，记录对方的问题和下一步。",
+      "archived": false
+    },
+    {
+      "id": "s5",
+      "name": "验证一个新求职渠道",
+      "type": "main",
+      "attr": 1,
+      "xp": 20,
+      "desc": "用一条真实岗位线索验证渠道，记录反馈。",
+      "archived": false
+    },
+    {
+      "id": "s6",
+      "name": "根据反馈有效改善简历或案例",
+      "type": "main",
+      "attr": 1,
+      "xp": 25,
+      "desc": "根据一个具体反馈修改内容，并保留前后版本。",
+      "archived": false
+    },
+    {
+      "id": "s7",
+      "name": "完成20分钟英语口语练习",
+      "type": "side",
+      "attr": 3,
+      "xp": 10,
+      "desc": "选一个真实场景，练到能自然说出口。",
+      "archived": false
+    },
+    {
+      "id": "s8",
+      "name": "学习投资概念并实际分析",
+      "type": "side",
+      "attr": 2,
+      "xp": 15,
+      "desc": "把一个概念用到新的案例，写下你的判断。",
+      "archived": false
+    },
+    {
+      "id": "s9",
+      "name": "完成一次游泳练习",
+      "type": "side",
+      "attr": 5,
+      "xp": 20,
+      "desc": "记录练习重点，按自己的节奏进行。",
+      "archived": false
+    },
+    {
+      "id": "s10",
+      "name": "制作一个摄影作品集",
+      "type": "side",
+      "attr": 4,
+      "xp": 25,
+      "desc": "选片、编排，并整理为可展示的作品集。",
+      "archived": false
+    },
+    {
+      "id": "s11",
+      "name": "探索一次摄影商业机会",
+      "type": "explore",
+      "attr": 4,
+      "xp": 20,
+      "desc": "用一次真实交流检验需求或报价。",
+      "archived": false
+    },
+    {
+      "id": "s12",
+      "name": "完成有实际产出的 AI 应用项目",
+      "type": "side",
+      "attr": 4,
+      "xp": 50,
+      "desc": "留下一个可操作的交付物或一段验证记录。",
+      "archived": false
+    },
+    {
+      "id": "s13",
+      "name": "记录一次有意义的文化或社交体验（可选）",
+      "type": "explore",
+      "attr": 6,
+      "xp": 10,
+      "desc": "看戏、听音乐会、见朋友或走一条新路线，随时可以出发。",
+      "archived": false
+    },
+    {
+      "id": "s14",
+      "name": "完成一次实际储蓄或预算复盘",
+      "type": "side",
+      "attr": 0,
+      "xp": 10,
+      "desc": "梳理现实资源变化，记录下一步判断。",
+      "archived": false
+    }
+  ]
+}
