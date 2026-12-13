@@ -1444,10 +1444,12 @@ function attributes() {
 }
 
 function questCard(task, compact=false) {
-  const reached=reward(state,task,'done',day())===0;
+  const quantity=template(state,task).quantity;
+  const expected=calculateReward(state,task,'done',day(),quantity).xp;
+  const reached=expected===0;
   const tone=task.archived?'archived':task.type;
   return `<article class="quest ${compact?'compact':''}">${attrIcon(task.attr)}<div class="quest-copy"><h3>${esc(task.name)}</h3><div class="quest-meta"><span class="tag ${tone}">${task.archived?'已归档':TYPES[task.type]}</span><small>${ATTR[task.attr][0]}</small></div>${compact?'':`<p>${esc(task.desc)}</p>`}</div>
-    <div class="quest-actions"><span class="xp reward ${reached?'capped':''}">${reached?'今日 XP 已达上限':'+'+task.xp+' XP'}</span>${task.archived?'':button('记录行动','settle',task.id,'subtle',task.name)}${compact?'':button('编辑','task',task.id,'ghost',task.name)}</div></article>`;
+    <div class="quest-actions"><span class="xp reward ${reached?'capped':''}">${reached?'今日 XP 已达上限':(quantity>1?quantity+' 次 · ':'')+'+'+expected+' XP'}</span>${task.archived?'':button('记录行动','settle',task.id,'subtle',task.name)}${compact?'':button('编辑','task',task.id,'ghost',task.name)}</div></article>`;
 }
 
 function rankCard(xp,small=false) {
@@ -1597,13 +1599,22 @@ function render() {
   if (active==='settings') rulesBaseline={rules:state.rules,notes:state.notes};
 }
 
+function showEstimate(node,task,outcome,quantity) {
+  const date=day();
+  const xp=calculateReward(state,task,outcome,date,quantity).xp;
+  node.dataset.date=date;
+  node.dataset.xp=String(xp);
+  node.textContent='本次预计获得 '+xp+' XP';
+}
+
 function refreshView() {
   const estimate=$('estimate');
   if ($('dialog').open && estimate) {
     const task=state.tasks.find(t=>t.id===estimate.dataset.task&&!t.archived);
     const outcome=$('dialog').querySelector('[name=outcome]').value;
     const qty=Number($('dialog').querySelector('[name=quantity]').value);
-    estimate.textContent=task?`本次预计获得 ${calculateReward(state,task,outcome,day(),qty).xp} XP`:'此任务已归档，请关闭后刷新任务列表。';
+    if (task) showEstimate(estimate,task,outcome,qty);
+    else estimate.textContent='此任务已归档，请关闭后刷新任务列表。';
   }
   if (rulesDirty && $('rules-form')) {
     $('today').textContent=dateFormat.format(new Date());
@@ -1669,27 +1680,30 @@ function settle(id,instance="") {
   const task=state.tasks.find(t=>t.id===id&&!t.archived);
   if(!task) return;
   const config=template(state,task);
-  const preview=outcome=>`本次预计获得 ${calculateReward(state,task,outcome,day(),config.quantity).xp} XP`;
   const opened=modal('结算行动',`<div class="settle-task">${attrIcon(task.attr)}<div><p class="modal-task">${esc(task.name)}</p><small>${TYPES[task.type]}任务 · ${ATTR[task.attr][0]}</small></div></div><div class="form-grid">${select('结算方式','outcome',Object.entries(OUTCOMES),'done')}${num('数量','quantity',config.quantity,1,100)}</div>
     <p class="muted settlement-note">行动已完成即可照常记录。外部拒绝或暂无反馈可写在备注里。</p>
     ${config.condition?`<label class="condition-check"><input name="confirmed" type="checkbox"><span>确认满足：${esc(config.condition)}</span></label>`:''}
     <details class="settle-details"><summary>过程反馈和下次调整</summary><div class="stack">${area('过程或反馈','note')}${area('下次如何调整','next')}${select('外部反馈','feedback',Object.entries(FEEDBACK),'unknown')}</div></details>
-    <div class="estimate">${icon('spark')}<p class="xp" id="estimate" data-task="${esc(id)}" role="status">${preview('done')}</p></div>`,
+    <div class="estimate">${icon('spark')}<p class="xp" id="estimate" data-task="${esc(id)}" role="status"></p></div>`,
   async data=>{
     if (data.outcome==='failed'&&(!data.note.trim()||!data.next.trim())) throw Error('有效失败需要记录本次反馈和下一步调整。');
+    // Capture the displayed quote before waiting for the cross-tab write lock.
+    const quote={...$('estimate').dataset};
     const result=await commit(draft=>{
       const before=unlocks(draft), priorLevel=progress(total(draft.logs),draft.rules.level).level;
       expectUnchanged(draft.tasks.find(t=>t.id===id),task);
       const attrBefore=total(draft.logs.filter(l=>l.attr===task.attr));
       if (instance&&!activeSuggestions(draft).some(a=>a.key===instance&&a.taskId===id)) throw Error('这条建议已经变化，请刷新后再记录。');
       const log=addAction(draft,id,{...data,quantity:Number(data.quantity),confirmed:data.confirmed==='on',instance});
+      if (quote.date!==log.day || Number(quote.xp)!==log.xp)
+        throw Error('日期或奖励已变化，本次尚未保存。请核对最新预计 XP 后再次确认。');
       const attrStep=draft.rules.attribute;
       const attrLevel=progress(attrBefore+log.xp,attrStep).level;
       const level=progress(total(draft.logs),draft.rules.level).level;
       const newBadges=unlocks(draft).filter(x=>!before.includes(x));
       return {log,levelUp:level>priorLevel?level:0,newBadges,attrUp:attrLevel>progress(attrBefore,attrStep).level?attrLevel:0};
     });
-    if(!result.ok) return result;
+    if(!result.ok) { syncStored(); updateEstimate(); return result; }
     const {log,levelUp,newBadges,attrUp}=result;
     notify([log.xp?`+${log.xp} XP · ${ATTR[log.attr][0]}`:'已记录 · 本次 +0 XP',levelUp?'角色升至 Lv. '+levelUp:'',attrUp?ATTR[log.attr][0]+'升至 Lv. '+attrUp:'',...newBadges.map(n=>'解锁 '+n)].filter(Boolean).join(' · '),'success');
     return true;
@@ -1703,8 +1717,9 @@ function settle(id,instance="") {
   const qty=f.elements.namedItem('quantity');
   const updateEstimate=()=>{
     const current=state.tasks.find(t=>t.id===id&&!t.archived);
-    if (current) $('estimate').textContent=`本次预计获得 ${calculateReward(state,current,outcome.value,day(),Number(qty.value)).xp} XP`;
+    if (current) showEstimate($('estimate'),current,outcome.value,Number(qty.value));
   };
+  updateEstimate();
   qty.addEventListener('input',updateEstimate);
   outcome.onchange=()=>{
     const failed=outcome.value==='failed';
@@ -1836,6 +1851,11 @@ $('backup-file').onchange=async e=>{
   if(!file) return;
   try {
     const expected=storedValue();
+    let currentSummary='当前存档无法读取';
+    try {
+      const current=readStored(expected);
+      currentSummary='当前共 '+total(current.logs)+' XP（'+current.logs.length+' 条行动）';
+    } catch { /* Allow recovery even when the original save is unreadable. */ }
     if(file.size>16*1024*1024) {
       notify('文件超过 16 MiB，请选择本应用导出的存档。');
       return;
@@ -1843,6 +1863,7 @@ $('backup-file').onchange=async e=>{
     const snapshot=validate(JSON.parse(await file.text()));
     if ($('dialog').open) return;
     modal('恢复存档',`<div class="restore-totals"><div><small>行动记录</small><strong>${snapshot.logs.length}</strong></div><div><small>现实成果</small><strong>${snapshot.results.length}</strong></div></div>
+    <p>备份共 ${total(snapshot.logs)} XP · ${currentSummary}</p>
     <p class="warning">${icon('alert')}<span>恢复将覆盖当前进度。如需保留当前进度，请取消后先导出。</span></p>`,
     async ()=>{
       const result=await commit(null,{snapshot,expected});
